@@ -1,0 +1,91 @@
+=== 1. GET /health (initial) ===
+{
+  "status": "ok",
+  "db_path": "/home/aparna/Desktop/agencyops/data/agencyops.db",
+  "inbox_counts": {
+    "pending": 0,
+    "retry_pending": 0,
+    "processed": 0,
+    "failed": 0,
+    "ignored": 0
+  }
+}
+
+=== 2. POST /webhooks/mockoon (new event) ===
+{
+  "event_id": "evt_proof_budget_1",
+  "status": "accepted",
+  "message": "Event 'evt_proof_budget_1' (project.budget_updated) persisted as pending."
+}
+
+=== 3. POST /webhooks/mockoon (duplicate event_id -> idempotency) ===
+{
+  "event_id": "evt_proof_budget_1",
+  "status": "duplicate_ignored",
+  "message": "Duplicate event_id 'evt_proof_budget_1' ignored (already 'pending')."
+}
+
+=== 4. POST /webhooks/mockoon (payment event) ===
+{
+  "event_id": "evt_proof_pay_1",
+  "status": "accepted",
+  "message": "Event 'evt_proof_pay_1' (invoice.payment_received) persisted as pending."
+}
+
+=== 5. GET /events (after asyncio background worker pass) ===
+{
+  "counts": {
+    "pending": 0,
+    "retry_pending": 0,
+    "processed": 2,
+    "failed": 0,
+    "ignored": 0
+  },
+  "events": [
+    {
+      "event_id": "evt_proof_budget_1",
+      "event_type": "project.budget_updated",
+      "source": "mockoon",
+      "aggregate_type": "project",
+      "aggregate_id": "PRJ-003",
+      "status": "processed",
+      "retry_count": 0,
+      "last_error": null,
+      "occurred_at": "2026-12-15T10:45:00Z",
+      "received_at": "2026-12-15T05:15:02Z",
+      "processed_at": "2026-12-15T05:15:02Z"
+    },
+    {
+      "event_id": "evt_proof_pay_1",
+      "event_type": "invoice.payment_received",
+      "source": "mockoon",
+      "aggregate_type": "invoice",
+      "aggregate_id": "INV-007",
+      "status": "processed",
+      "retry_count": 0,
+      "last_error": null,
+      "occurred_at": "2026-12-15T10:45:01Z",
+      "received_at": "2026-12-15T05:15:02Z",
+      "processed_at": "2026-12-15T05:15:02Z"
+    }
+  ]
+}
+
+=== 6. SQLite Findings (including event-triggered FND-BUDGET-PRJ-003) ===
+{'finding_id': 'FND-BUDGET-PRJ-001', 'rule_id': 'RULE_BUDGET_CONSUMPTION_HIGH', 'entity_id': 'PRJ-001', 'severity': 'medium', 'metric_value': '88.5%', 'threshold': '80.0%'}
+{'finding_id': 'FND-BUDGET-PRJ-003', 'rule_id': 'RULE_BUDGET_CONSUMPTION_HIGH', 'entity_id': 'PRJ-003', 'severity': 'high', 'metric_value': '124.5%', 'threshold': '80.0%'}
+{'finding_id': 'FND-MARGIN-PRJ-001', 'rule_id': 'RULE_LOW_DELIVERY_MARGIN', 'entity_id': 'PRJ-001', 'severity': 'high', 'metric_value': '0.5%', 'threshold': '25.0%'}
+{'finding_id': 'FND-MARGIN-PRJ-002', 'rule_id': 'RULE_LOW_DELIVERY_MARGIN', 'entity_id': 'PRJ-002', 'severity': 'high', 'metric_value': '11.5%', 'threshold': '25.0%'}
+{'finding_id': 'FND-MISSING-PRJ-008', 'rule_id': 'RULE_MISSING_SOURCE_DATA', 'entity_id': 'PRJ-008', 'severity': 'high', 'metric_value': 'Incomplete cost data', 'threshold': '100% cost-rate coverage'}
+{'finding_id': 'FND-OVERDUE-INV-003', 'rule_id': 'RULE_INVOICE_OVERDUE', 'entity_id': 'INV-003', 'severity': 'high', 'metric_value': '35 days overdue (₹120,000.00)', 'threshold': '0 days overdue'}
+{'finding_id': 'FND-OVERDUE-INV-011', 'rule_id': 'RULE_INVOICE_OVERDUE', 'entity_id': 'INV-011', 'severity': 'high', 'metric_value': '65 days overdue (₹180,000.00)', 'threshold': '0 days overdue'}
+{'finding_id': 'FND-UNBILLED-PRJ-005', 'rule_id': 'RULE_UNBILLED_HOURS_HIGH', 'entity_id': 'CLI-003', 'severity': 'medium', 'metric_value': '40.0 hrs', 'threshold': '25.0 hrs'}
+
+=== 7. SQLite Analysis Run & Tool Calls ===
+{'run_id': 'RUN-5C8905F18D', 'mode': 'deterministic_fallback', 'status': 'fallback', 'tool_call_count': 3, 'duration_ms': 34}
+{'call_id': 'TC-CB28DC6EFE', 'tool_name': 'get_business_overview', 'status': 'success', 'duration_ms': 1, 'result_summary': 'Returned 417 bytes'}
+{'call_id': 'TC-A26A0BAFCC', 'tool_name': 'get_recent_findings', 'status': 'success', 'duration_ms': 1, 'result_summary': 'Returned 6209 bytes'}
+{'call_id': 'TC-2E11D5F04D', 'tool_name': 'get_invoice_aging', 'status': 'success', 'duration_ms': 1, 'result_summary': 'Returned 741 bytes'}
+
+=== 8. SQLite Evaluation Case ===
+{'case_id': 'EVAL-7775B5A365', 'feedback_id': 'FB-28B68DDF3B', 'finding_id': 'FND-BUDGET-PRJ-001', 'expected_label': 'correct'}

@@ -1,0 +1,191 @@
+{
+  "uuid": "7f3c9b10-1a2b-4c5d-9e8f-000000000001",
+  "lastMigration": 32,
+  "name": "AgencyOps Mock Upstream Systems",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3001,
+  "hostname": "127.0.0.1",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "r-clients",
+      "type": "http",
+      "documentation": "List agency clients",
+      "method": "get",
+      "endpoint": "clients",
+      "responses": [
+        {
+          "uuid": "res-clients-200",
+          "body": "[\n  {\"client_id\": \"CLI-001\", \"name\": \"FinPulse Technologies\", \"industry\": \"Fintech\", \"status\": \"active\"},\n  {\"client_id\": \"CLI-002\", \"name\": \"Verve Retail Group\", \"industry\": \"E-Commerce\", \"status\": \"active\"},\n  {\"client_id\": \"CLI-003\", \"name\": \"MedBridge Health\", \"industry\": \"Healthcare\", \"status\": \"active\"}\n]",
+          "latency": 50,
+          "statusCode": 200,
+          "label": "Normal response",
+          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "bodyType": "INLINE",
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "callbacks": []
+        }
+      ],
+      "responseMode": null
+    },
+    {
+      "uuid": "r-sim-budget",
+      "type": "http",
+      "documentation": "Simulate project budget update triggering FastAPI webhook callback",
+      "method": "post",
+      "endpoint": "simulate/project-budget-warning",
+      "responses": [
+        {
+          "uuid": "res-sim-budget-202",
+          "body": "{\"status\": \"dispatched\", \"event_type\": \"project.budget_updated\"}",
+          "latency": 100,
+          "statusCode": 202,
+          "label": "Dispatch webhook callback",
+          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "bodyType": "INLINE",
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "callbacks": [
+            {
+              "uuid": "cb-budget-warning",
+              "latency": 200
+            }
+          ]
+        }
+      ],
+      "responseMode": null
+    },
+    {
+      "uuid": "r-sim-payment",
+      "type": "http",
+      "documentation": "Simulate invoice payment received triggering FastAPI webhook callback",
+      "method": "post",
+      "endpoint": "simulate/invoice-payment-received",
+      "responses": [
+        {
+          "uuid": "res-sim-payment-202",
+          "body": "{\"status\": \"dispatched\", \"event_type\": \"invoice.payment_received\"}",
+          "latency": 100,
+          "statusCode": 202,
+          "label": "Dispatch payment webhook",
+          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "bodyType": "INLINE",
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "callbacks": [
+            {
+              "uuid": "cb-payment-received",
+              "latency": 200
+            }
+          ]
+        }
+      ],
+      "responseMode": null
+    },
+    {
+      "uuid": "r-err-429",
+      "type": "http",
+      "documentation": "Simulate upstream rate limiting (HTTP 429)",
+      "method": "get",
+      "endpoint": "invoices/rate-limited",
+      "responses": [
+        {
+          "uuid": "res-429",
+          "body": "{\"error\": \"Too Many Requests\"}",
+          "latency": 0,
+          "statusCode": 429,
+          "label": "HTTP 429 simulation",
+          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "bodyType": "INLINE",
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "callbacks": []
+        }
+      ],
+      "responseMode": null
+    },
+    {
+      "uuid": "r-err-500",
+      "type": "http",
+      "documentation": "Simulate upstream server error (HTTP 500)",
+      "method": "get",
+      "endpoint": "projects/server-error",
+      "responses": [
+        {
+          "uuid": "res-500",
+          "body": "{\"error\": \"Internal Server Error\"}",
+          "latency": 0,
+          "statusCode": 500,
+          "label": "HTTP 500 simulation",
+          "headers": [{"key": "Content-Type", "value": "application/json"}],
+          "bodyType": "INLINE",
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "callbacks": []
+        }
+      ],
+      "responseMode": null
+    }
+  ],
+  "rootChildren": [
+    {"type": "route", "uuid": "r-clients"},
+    {"type": "route", "uuid": "r-sim-budget"},
+    {"type": "route", "uuid": "r-sim-payment"},
+    {"type": "route", "uuid": "r-err-429"},
+    {"type": "route", "uuid": "r-err-500"}
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {"enabled": false, "type": "CERT", "pfxPath": "", "certPath": "", "keyPath": "", "caPath": "", "passphrase": ""},
+  "cors": true,
+  "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}],
+  "proxyReqHeaders": [],
+  "proxyResHeaders": [],
+  "data": [],
+  "callbacks": [
+    {
+      "uuid": "cb-budget-warning",
+      "name": "Emit project.budget_updated webhook",
+      "method": "post",
+      "uri": "http://127.0.0.1:8000/webhooks/mockoon",
+      "headers": [{"key": "Content-Type", "value": "application/json"}],
+      "body": "{\n  \"event_id\": \"evt_mock_budget_{{faker 'string.alphanumeric' 6}}\",\n  \"event_type\": \"project.budget_updated\",\n  \"schema_version\": 1,\n  \"occurred_at\": \"2026-12-15T10:30:00Z\",\n  \"source\": \"mockoon\",\n  \"aggregate_type\": \"project\",\n  \"aggregate_id\": \"PRJ-003\",\n  \"data\": {\n    \"budget_paise\": 26000000\n  }\n}",
+      "bodyType": "INLINE",
+      "filePath": "",
+      "sendFileAsBody": false,
+      "databucketID": "",
+      "disableTemplating": false
+    },
+    {
+      "uuid": "cb-payment-received",
+      "name": "Emit invoice.payment_received webhook",
+      "method": "post",
+      "uri": "http://127.0.0.1:8000/webhooks/mockoon",
+      "headers": [{"key": "Content-Type", "value": "application/json"}],
+      "body": "{\n  \"event_id\": \"evt_mock_pay_{{faker 'string.alphanumeric' 6}}\",\n  \"event_type\": \"invoice.payment_received\",\n  \"schema_version\": 1,\n  \"occurred_at\": \"2026-12-15T10:35:00Z\",\n  \"source\": \"mockoon\",\n  \"aggregate_type\": \"invoice\",\n  \"aggregate_id\": \"INV-007\",\n  \"data\": {\n    \"payment_id\": \"PAY-MOCK-01\",\n    \"amount_paise\": 7000000,\n    \"method\": \"bank_transfer\"\n  }\n}",
+      "bodyType": "INLINE",
+      "filePath": "",
+      "sendFileAsBody": false,
+      "databucketID": "",
+      "disableTemplating": false
+    }
+  ]
+}

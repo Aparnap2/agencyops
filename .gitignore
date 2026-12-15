@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+.env
+.streamlit/secrets.toml
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+exports/

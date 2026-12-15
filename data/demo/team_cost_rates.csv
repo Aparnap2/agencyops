@@ -1,0 +1,16 @@
+member_id,member_name,role,hourly_cost_paise,effective_from,weekly_capacity_hours
+MEM-001,Aarav Mehta,Principal Architect,350000,2026-01-01,40.0
+MEM-002,Diya Nair,Senior Backend Engineer,260000,2026-01-01,40.0
+MEM-003,Rohan Kulkarni,Senior Frontend Engineer,240000,2026-01-01,40.0
+MEM-004,Sneha Iyer,Product Designer,210000,2026-01-01,40.0
+MEM-005,Vikram Joshi,Full-Stack Engineer,200000,2026-01-01,40.0
+MEM-006,Ananya Rao,QA Lead,180000,2026-01-01,40.0
+MEM-007,Kabir Sharma,DevOps Engineer,250000,2026-01-01,40.0
+MEM-008,Meera Patel,Backend Engineer,175000,2026-01-01,40.0
+MEM-009,Arjun Verma,Frontend Engineer,165000,2026-01-01,40.0
+MEM-010,Priya Menon,Project Manager,220000,2026-01-01,40.0
+MEM-011,Siddharth Bose,Data Engineer,230000,2026-01-01,40.0
+MEM-012,Neha Gupta,UX Researcher,190000,2026-01-01,40.0
+MEM-013,Karan Malhotra,Mobile Engineer,225000,2026-01-01,40.0
+MEM-014,Tanya Sinha,QA Engineer,145000,2026-01-01,40.0
+MEM-015,Devansh Roy,Contract ML Engineer,,2026-11-01,40.0

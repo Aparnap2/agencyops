@@ -1,0 +1,9 @@
+project_id,client_id,name,billing_type,budget_paise,recognized_revenue_paise,start_date,end_date,status
+PRJ-001,CLI-001,Core Banking Portal,fixed_fee,45000000,40000000,2026-10-01,2026-12-31,active
+PRJ-002,CLI-001,KYC Automation API,fixed_fee,35000000,26000000,2026-10-15,2026-12-20,active
+PRJ-003,CLI-002,Checkout Redesign,time_and_materials,50000000,42000000,2026-09-15,2027-01-15,active
+PRJ-004,CLI-002,Growth Analytics Retainer,retainer,25000000,22000000,2026-10-01,2027-03-31,active
+PRJ-005,CLI-003,Patient Triage Mobile App,time_and_materials,60000000,45000000,2026-10-01,2027-02-28,active
+PRJ-006,CLI-004,Fleet Dispatch Dashboard,fixed_fee,40000000,34000000,2026-10-10,2027-01-31,active
+PRJ-007,CLI-005,LMS Assessment Engine,time_and_materials,30000000,24000000,2026-11-01,2027-02-15,active
+PRJ-008,CLI-005,AI Tutor Prototype,time_and_materials,28000000,18000000,2026-11-15,2027-01-30,active

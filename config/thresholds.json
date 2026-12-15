@@ -1,0 +1,11 @@
+{
+  "currency": "INR",
+  "currency_symbol": "₹",
+  "timezone": "Asia/Kolkata",
+  "budget_consumption_warning_pct": 80.0,
+  "delivery_margin_min_pct": 25.0,
+  "unbilled_hours_threshold": 25.0,
+  "weekly_available_hours_per_member": 40.0,
+  "max_analyst_tool_calls": 5,
+  "llm_timeout_seconds": 30
+}

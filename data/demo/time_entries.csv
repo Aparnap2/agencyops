@@ -1,0 +1,125 @@
+entry_id,project_id,member_id,work_date,hours,billable,billed,notes
+TE-0001,PRJ-001,MEM-001,2026-11-23,7.25,1,1,Core banking API sprint
+TE-0002,PRJ-001,MEM-002,2026-11-24,7.25,1,1,Core banking API sprint
+TE-0003,PRJ-001,MEM-001,2026-11-25,7.25,1,1,Core banking API sprint
+TE-0004,PRJ-001,MEM-002,2026-11-26,7.25,1,1,Core banking API sprint
+TE-0005,PRJ-001,MEM-001,2026-11-27,7.25,1,1,Core banking API sprint
+TE-0006,PRJ-001,MEM-002,2026-11-28,7.25,1,1,Core banking API sprint
+TE-0007,PRJ-001,MEM-001,2026-11-29,7.25,1,1,Core banking API sprint
+TE-0008,PRJ-001,MEM-002,2026-11-30,7.25,1,1,Core banking API sprint
+TE-0009,PRJ-001,MEM-001,2026-12-01,7.25,1,1,Core banking API sprint
+TE-0010,PRJ-001,MEM-002,2026-12-02,7.25,1,1,Core banking API sprint
+TE-0011,PRJ-001,MEM-001,2026-12-03,7.25,1,1,Core banking API sprint
+TE-0012,PRJ-001,MEM-002,2026-12-04,7.25,1,1,Core banking API sprint
+TE-0013,PRJ-001,MEM-001,2026-12-05,7.25,1,1,Core banking API sprint
+TE-0014,PRJ-001,MEM-002,2026-12-06,7.25,1,1,Core banking API sprint
+TE-0015,PRJ-001,MEM-001,2026-12-07,7.25,1,1,Core banking API sprint
+TE-0016,PRJ-001,MEM-002,2026-12-08,7.25,1,1,Core banking API sprint
+TE-0017,PRJ-001,MEM-001,2026-12-09,7.25,1,1,Core banking API sprint
+TE-0018,PRJ-001,MEM-002,2026-12-10,7.25,1,1,Core banking API sprint
+TE-0019,PRJ-002,MEM-001,2026-11-25,5.0,1,1,KYC rework and compliance fixes
+TE-0020,PRJ-002,MEM-001,2026-11-26,5.0,1,1,KYC rework and compliance fixes
+TE-0021,PRJ-002,MEM-001,2026-11-27,5.0,1,1,KYC rework and compliance fixes
+TE-0022,PRJ-002,MEM-001,2026-11-28,5.0,1,1,KYC rework and compliance fixes
+TE-0023,PRJ-002,MEM-001,2026-11-29,5.0,1,1,KYC rework and compliance fixes
+TE-0024,PRJ-002,MEM-001,2026-11-30,5.0,1,1,KYC rework and compliance fixes
+TE-0025,PRJ-002,MEM-007,2026-12-01,5.0,1,1,KYC rework and compliance fixes
+TE-0026,PRJ-002,MEM-007,2026-12-02,5.0,1,1,KYC rework and compliance fixes
+TE-0027,PRJ-002,MEM-007,2026-12-03,5.0,1,1,KYC rework and compliance fixes
+TE-0028,PRJ-002,MEM-007,2026-12-04,5.0,1,1,KYC rework and compliance fixes
+TE-0029,PRJ-002,MEM-007,2026-12-05,5.0,1,1,KYC rework and compliance fixes
+TE-0030,PRJ-002,MEM-007,2026-12-06,5.0,1,1,KYC rework and compliance fixes
+TE-0031,PRJ-002,MEM-007,2026-12-07,5.0,1,1,KYC rework and compliance fixes
+TE-0032,PRJ-002,MEM-007,2026-12-08,5.0,1,1,KYC rework and compliance fixes
+TE-0033,PRJ-002,MEM-007,2026-12-09,5.0,1,1,KYC rework and compliance fixes
+TE-0034,PRJ-002,MEM-007,2026-12-10,5.0,1,1,KYC rework and compliance fixes
+TE-0035,PRJ-005,MEM-013,2026-12-01,5.0,1,0,Mobile triage screens
+TE-0036,PRJ-005,MEM-005,2026-12-02,5.0,1,0,Mobile triage screens
+TE-0037,PRJ-005,MEM-013,2026-12-03,5.0,1,0,Mobile triage screens
+TE-0038,PRJ-005,MEM-005,2026-12-04,5.0,1,0,Mobile triage screens
+TE-0039,PRJ-005,MEM-013,2026-12-05,5.0,1,0,Mobile triage screens
+TE-0040,PRJ-005,MEM-005,2026-12-06,5.0,1,0,Mobile triage screens
+TE-0041,PRJ-005,MEM-013,2026-12-07,5.0,1,0,Mobile triage screens
+TE-0042,PRJ-005,MEM-005,2026-12-08,5.0,1,0,Mobile triage screens
+TE-0043,PRJ-005,MEM-013,2026-12-09,4.0,1,1,Mobile triage screens
+TE-0044,PRJ-005,MEM-005,2026-12-10,4.0,1,1,Mobile triage screens
+TE-0045,PRJ-005,MEM-013,2026-12-11,4.0,1,1,Mobile triage screens
+TE-0046,PRJ-005,MEM-005,2026-12-12,4.0,1,1,Mobile triage screens
+TE-0047,PRJ-005,MEM-013,2026-12-01,4.0,1,1,Mobile triage screens
+TE-0048,PRJ-005,MEM-005,2026-12-02,4.0,1,1,Mobile triage screens
+TE-0049,PRJ-005,MEM-013,2026-12-03,4.0,1,1,Mobile triage screens
+TE-0050,PRJ-005,MEM-005,2026-12-04,4.0,1,1,Mobile triage screens
+TE-0051,PRJ-008,MEM-015,2026-12-01,6.0,1,1,AI tutor prototype pipeline
+TE-0052,PRJ-008,MEM-015,2026-12-02,6.0,1,1,AI tutor prototype pipeline
+TE-0053,PRJ-008,MEM-015,2026-12-03,6.0,1,1,AI tutor prototype pipeline
+TE-0054,PRJ-008,MEM-015,2026-12-04,6.0,1,1,AI tutor prototype pipeline
+TE-0055,PRJ-008,MEM-015,2026-12-05,6.0,1,1,AI tutor prototype pipeline
+TE-0056,PRJ-008,MEM-011,2026-12-06,6.0,1,1,AI tutor prototype pipeline
+TE-0057,PRJ-008,MEM-011,2026-12-07,6.0,1,1,AI tutor prototype pipeline
+TE-0058,PRJ-008,MEM-011,2026-12-08,6.0,1,1,AI tutor prototype pipeline
+TE-0059,PRJ-008,MEM-011,2026-12-09,6.0,1,1,AI tutor prototype pipeline
+TE-0060,PRJ-008,MEM-011,2026-12-10,6.0,1,1,AI tutor prototype pipeline
+TE-0061,PRJ-008,MEM-011,2026-12-11,6.0,1,1,AI tutor prototype pipeline
+TE-0062,PRJ-008,MEM-011,2026-12-12,6.0,1,1,AI tutor prototype pipeline
+TE-0063,PRJ-003,MEM-003,2026-12-10,4.0,0,0,Planned sprint delivery
+TE-0064,PRJ-003,MEM-004,2026-11-30,6.0,1,1,Planned sprint delivery
+TE-0065,PRJ-003,MEM-009,2026-12-03,5.0,1,1,Planned sprint delivery
+TE-0066,PRJ-003,MEM-006,2026-12-02,4.0,1,1,Planned sprint delivery
+TE-0067,PRJ-003,MEM-003,2026-12-10,4.0,1,1,Planned sprint delivery
+TE-0068,PRJ-003,MEM-004,2026-12-09,6.5,1,1,Planned sprint delivery
+TE-0069,PRJ-003,MEM-009,2026-11-30,4.0,1,1,Planned sprint delivery
+TE-0070,PRJ-003,MEM-006,2026-12-01,5.0,0,0,Planned sprint delivery
+TE-0071,PRJ-003,MEM-003,2026-12-03,4.0,1,1,Planned sprint delivery
+TE-0072,PRJ-003,MEM-004,2026-12-08,5.0,1,1,Planned sprint delivery
+TE-0073,PRJ-003,MEM-009,2026-12-11,6.5,1,1,Planned sprint delivery
+TE-0074,PRJ-003,MEM-006,2026-12-03,6.5,1,1,Planned sprint delivery
+TE-0075,PRJ-003,MEM-003,2026-12-09,6.0,1,1,Planned sprint delivery
+TE-0076,PRJ-003,MEM-004,2026-12-12,4.0,1,1,Planned sprint delivery
+TE-0077,PRJ-003,MEM-009,2026-12-12,5.0,0,0,Planned sprint delivery
+TE-0078,PRJ-003,MEM-006,2026-12-11,6.5,1,1,Planned sprint delivery
+TE-0079,PRJ-003,MEM-003,2026-12-05,6.0,1,1,Planned sprint delivery
+TE-0080,PRJ-003,MEM-004,2026-12-02,5.0,1,1,Planned sprint delivery
+TE-0081,PRJ-004,MEM-011,2026-12-12,6.0,0,0,Planned sprint delivery
+TE-0082,PRJ-004,MEM-010,2026-12-01,4.0,1,1,Planned sprint delivery
+TE-0083,PRJ-004,MEM-008,2026-12-06,4.0,1,1,Planned sprint delivery
+TE-0084,PRJ-004,MEM-011,2026-12-05,6.0,1,1,Planned sprint delivery
+TE-0085,PRJ-004,MEM-010,2026-12-09,6.0,1,1,Planned sprint delivery
+TE-0086,PRJ-004,MEM-008,2026-12-12,4.0,1,1,Planned sprint delivery
+TE-0087,PRJ-004,MEM-011,2026-12-11,6.5,1,1,Planned sprint delivery
+TE-0088,PRJ-004,MEM-010,2026-12-08,4.0,0,0,Planned sprint delivery
+TE-0089,PRJ-004,MEM-008,2026-12-06,4.0,1,1,Planned sprint delivery
+TE-0090,PRJ-004,MEM-011,2026-12-08,6.0,1,1,Planned sprint delivery
+TE-0091,PRJ-004,MEM-010,2026-12-13,6.0,1,1,Planned sprint delivery
+TE-0092,PRJ-004,MEM-008,2026-12-09,5.0,1,1,Planned sprint delivery
+TE-0093,PRJ-004,MEM-011,2026-12-11,4.0,1,1,Planned sprint delivery
+TE-0094,PRJ-004,MEM-010,2026-11-30,5.0,1,1,Planned sprint delivery
+TE-0095,PRJ-006,MEM-002,2026-12-12,6.0,0,0,Planned sprint delivery
+TE-0096,PRJ-006,MEM-005,2026-12-01,5.0,1,1,Planned sprint delivery
+TE-0097,PRJ-006,MEM-014,2026-12-13,4.0,1,1,Planned sprint delivery
+TE-0098,PRJ-006,MEM-002,2026-12-06,6.0,1,1,Planned sprint delivery
+TE-0099,PRJ-006,MEM-005,2026-12-07,6.0,1,1,Planned sprint delivery
+TE-0100,PRJ-006,MEM-014,2026-12-02,6.0,1,1,Planned sprint delivery
+TE-0101,PRJ-006,MEM-002,2026-12-05,5.0,1,1,Planned sprint delivery
+TE-0102,PRJ-006,MEM-005,2026-12-10,6.0,0,0,Planned sprint delivery
+TE-0103,PRJ-006,MEM-014,2026-12-11,4.0,1,1,Planned sprint delivery
+TE-0104,PRJ-006,MEM-002,2026-12-09,5.0,1,1,Planned sprint delivery
+TE-0105,PRJ-006,MEM-005,2026-12-08,5.0,1,1,Planned sprint delivery
+TE-0106,PRJ-006,MEM-014,2026-12-02,6.5,1,1,Planned sprint delivery
+TE-0107,PRJ-006,MEM-002,2026-12-06,6.0,1,1,Planned sprint delivery
+TE-0108,PRJ-006,MEM-005,2026-12-10,5.0,1,1,Planned sprint delivery
+TE-0109,PRJ-006,MEM-014,2026-12-10,6.0,0,0,Planned sprint delivery
+TE-0110,PRJ-006,MEM-002,2026-12-13,4.0,1,1,Planned sprint delivery
+TE-0111,PRJ-007,MEM-003,2026-12-03,4.0,0,0,Planned sprint delivery
+TE-0112,PRJ-007,MEM-008,2026-12-12,6.0,1,1,Planned sprint delivery
+TE-0113,PRJ-007,MEM-012,2026-12-06,6.0,1,1,Planned sprint delivery
+TE-0114,PRJ-007,MEM-003,2026-12-01,5.0,1,1,Planned sprint delivery
+TE-0115,PRJ-007,MEM-008,2026-12-09,6.0,1,1,Planned sprint delivery
+TE-0116,PRJ-007,MEM-012,2026-12-03,6.5,1,1,Planned sprint delivery
+TE-0117,PRJ-007,MEM-003,2026-12-06,6.5,1,1,Planned sprint delivery
+TE-0118,PRJ-007,MEM-008,2026-12-02,6.0,0,0,Planned sprint delivery
+TE-0119,PRJ-007,MEM-012,2026-12-02,5.0,1,1,Planned sprint delivery
+TE-0120,PRJ-007,MEM-003,2026-12-11,6.0,1,1,Planned sprint delivery
+TE-0121,PRJ-007,MEM-008,2026-12-11,6.5,1,1,Planned sprint delivery
+TE-0122,PRJ-007,MEM-012,2026-12-09,6.5,1,1,Planned sprint delivery
+TE-0123,PRJ-007,MEM-003,2026-12-05,5.0,1,1,Planned sprint delivery
+TE-0124,PRJ-007,MEM-008,2026-12-02,6.5,1,1,Planned sprint delivery

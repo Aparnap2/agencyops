@@ -1,0 +1,14 @@
+INFO:     Started server process [339430]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:36300 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36310 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36322 - "POST /webhooks/mockoon HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36334 - "POST /webhooks/mockoon HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36338 - "POST /webhooks/mockoon HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57950 - "GET /events HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [339430]
