@@ -194,3 +194,28 @@ def test_fastapi_webhook_endpoint(event_env: tuple[Path, AppConfig]) -> None:
         events_resp = client.get("/events")
         assert events_resp.status_code == 200
         assert events_resp.json()["counts"]["processed"] >= 1
+
+
+def test_pending_event_recovered_on_fastapi_restart(
+    event_env: tuple[Path, AppConfig],
+) -> None:
+    """Accepted pending events in SQLite are recovered when FastAPI starts."""
+    db_path, _ = event_env
+    ev = EventEnvelope(
+        event_id="evt_restart_recover_001",
+        event_type="project.budget_updated",
+        occurred_at="2026-12-15T11:00:00Z",
+        aggregate_type="project",
+        aggregate_id="PRJ-003",
+        data={"budget_paise": 15_000_000},
+    )
+    assert ingest_event(db_path, ev).status == "accepted"
+    assert get_inbox_status_counts(db_path)["pending"] == 1
+
+    # Entering TestClient(app) runs FastAPI lifespan startup recovery
+    with TestClient(app) as client:
+        events_resp = client.get("/events")
+        assert events_resp.status_code == 200
+        counts = events_resp.json()["counts"]
+        assert counts["pending"] == 0
+        assert counts["processed"] >= 1

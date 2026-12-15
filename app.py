@@ -68,8 +68,8 @@ page = st.sidebar.radio(
     ["Business Overview", "Live Events & Data", "Business Analyst", "Feedback and Runs"],
 )
 
-if config.openai_api_key or config.openai_base_url:
-    st.sidebar.info(f"LLM Mode: {config.openai_model}")
+if config.openrouter_api_key:
+    st.sidebar.info(f"LLM Mode: OpenRouter ({config.openrouter_model})")
 else:
     st.sidebar.success("LLM Mode: Deterministic Fallback (No API Key)")
 
@@ -339,15 +339,15 @@ elif page == "Live Events & Data":
 elif page == "Business Analyst":
     st.title("Weekly Business Analyst")
 
-    if config.openai_api_key:
+    if config.openrouter_api_key:
         st.warning(
-            "Security Notice: An external OpenAI-compatible API key is configured. "
+            f"Security Notice: OpenRouter (`{config.openrouter_model}`) is enabled. "
             "Clicking 'Generate weekly review' will send aggregated metrics and finding summaries "
-            "to the configured model endpoint."
+            "to OpenRouter via PydanticAI."
         )
     else:
         st.info(
-            "Running in **Deterministic Fallback Mode** (no external LLM API key configured). "
+            "Running in **Deterministic Fallback Mode** (no `OPENROUTER_API_KEY` configured). "
             "All findings, evidence references, and recommendations are generated locally."
         )
 

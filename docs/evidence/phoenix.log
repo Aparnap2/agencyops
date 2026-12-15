@@ -1,0 +1,113 @@
+python-dotenv could not parse statement starting at line 5
+🏃‍♀️‍➡️ Running migrations on the database.
+---------------------------
+2026-12-15 10:59:26,061 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-12-15 10:59:26,061 INFO sqlalchemy.engine.Engine BEGIN
+2026-12-15 10:59:26,061 INFO sqlalchemy.engine.Engine [raw sql] [SQL parameters hidden due to hide_parameters=True]
+2026-12-15 10:59:26,062 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("alembic_version")
+2026-12-15 10:59:26,062 INFO sqlalchemy.engine.Engine [raw sql] [SQL parameters hidden due to hide_parameters=True]
+2026-12-15 10:59:26,063 INFO sqlalchemy.engine.Engine SELECT alembic_version.version_num 
+FROM alembic_version
+2026-12-15 10:59:26,063 INFO sqlalchemy.engine.Engine [generated in 0.00016s] [SQL parameters hidden due to hide_parameters=True]
+2026-12-15 10:59:26,077 INFO sqlalchemy.engine.Engine COMMIT
+---------------------------
+✅ Migrations completed in 0.021 seconds.
+/home/aparna/Desktop/agencyops/.venv/lib/python3.12/site-packages/pydantic/json_schema.py:2674: PydanticJsonSchemaWarning: Default value <phoenix.db.types.db_helper_types.Undefined object at 0x7f07a7d42d50> is not JSON serializable; excluding default from JSON schema [non-serializable-default]
+  warnings.warn(message, PydanticJsonSchemaWarning)
+INFO:     Started server process [413829]
+INFO:     Waiting for application startup.
+sys:1: SAWarning: Column-expression-level unary distinct() should not be used outside of an aggregate function. For general 'SELECT DISTINCT' support use select().distinct().
+boto3 is installed but aioboto3 is not. To use AWS Bedrock models in Playground, install aioboto3: pip install aioboto3
+
+██████╗ ██╗  ██╗ ██████╗ ███████╗███╗   ██╗██╗██╗  ██╗
+██╔══██╗██║  ██║██╔═══██╗██╔════╝████╗  ██║██║╚██╗██╔╝
+██████╔╝███████║██║   ██║█████╗  ██╔██╗ ██║██║ ╚███╔╝
+██╔═══╝ ██╔══██║██║   ██║██╔══╝  ██║╚██╗██║██║ ██╔██╗
+██║     ██║  ██║╚██████╔╝███████╗██║ ╚████║██║██╔╝ ██╗
+╚═╝     ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝
+
+Arize Phoenix v23.0.0 · AI Observability & Evaluation
+
+── 💾 Storage ───────────────────────────────────────────────────────
+  Database            sqlite:////home/aparna/.phoenix/phoenix.db
+
+── 🔐 Auth & Security ───────────────────────────────────────────────
+  Authentication      ➖ Disabled
+  TLS (HTTP)          ➖ Disabled
+  TLS (gRPC)          ➖ Disabled
+
+── 🧩 Features ──────────────────────────────────────────────────────
+  Code sandboxes      ✅ DAYTONA, DENO, DOCKER, E2B, MODAL, MONTY, VERCEL, WASM
+  Prometheus metrics  ➖ Disabled
+  OTLP log export     ➖ Disabled
+  Email (SMTP)        ➖ Not configured
+  Telemetry           ✅ Enabled
+
+── ✨ Assistant ─────────────────────────────────────────────────────
+  Agent assistant     ✅ Enabled
+  Trace project       assistant_agent
+  Local traces        ➖ Disabled
+  Remote export       ➖ Disabled
+  Remote collector    ➖ Not configured
+  Collector API key   ➖ Not configured
+  Force tracing       ➖ Disabled
+  Web access          ✅ Enabled
+  Server-side bash    ✅ Enabled
+  GitHub tools        ✅ Enabled
+
+── 🌎 Community ─────────────────────────────────────────────────────
+  Star on GitHub      https://github.com/Arize-ai/phoenix
+  Community Slack     https://join.slack.com/t/arize-ai/shared_invite/zt-3r07iavnk-ammtATWSlF0pSrd1DsMW7g
+  Documentation       https://arize.com/docs/phoenix
+  Docs MCP            https://arizeai-433a7140.mintlify.app/mcp
+
+── 🌐 Server ────────────────────────────────────────────────────────
+  Web UI              http://127.0.0.1:6006
+  REST API            http://127.0.0.1:6006/v1
+  GraphQL API         http://127.0.0.1:6006/graphql
+  MCP server          http://127.0.0.1:6006/mcp
+  External skills     ➖ Not configured
+
+━━ 📡 Tracing — send traces here ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ▶ OTLP over gRPC    http://127.0.0.1:4319
+  ▶ OTLP over HTTP    http://127.0.0.1:6006/v1/traces
+
+🚀 Phoenix is up and running — open http://127.0.0.1:6006 to get started.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:6006 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48112 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46624 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46624 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46624 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46624 - "POST /v1/traces HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46628 - "POST /graphql HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46630 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46630 - "GET /assets/index-wCRO-9_5.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46652 - "GET /assets/vendor-streamdown-CXvuy5h3.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46640 - "GET /assets/vendor-B374DXt2.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46664 - "GET /assets/rolldown-runtime-DLMaRju-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46674 - "GET /assets/vendor-codemirror-D1KN6NTa.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46654 - "GET /modernizr.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46630 - "GET /assets/vendor-recharts-CBq7CKJF.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46652 - "GET /assets/vendor-shiki-nmKrcDJ6.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46640 - "GET /assets/vendor-streamdown-Bj-EgIEj.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46654 - "GET /assets/vendor-ChMCNixw.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46664 - "GET /assets/vendor-ai-sdk-react-DMYTsc-Z.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46630 - "GET /assets/contexts-BsGEOKjD.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46664 - "GET /assets/index-CuSmeHB_.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46652 - "POST /graphql HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46664 - "POST /graphql HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46664 - "POST /graphql HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46652 - "POST /graphql HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46664 - "POST /graphql HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [413829]

@@ -1,0 +1,27 @@
+Model configured: meta/muse-ember-1.1:free
+Phoenix enabled: True endpoint: http://localhost:6006
+
+=== Analysis Result ===
+run_id: RUN-8F63038C66
+mode: llm
+error: None
+executive_summary: For 2026-12-07 to 2026-12-13 (as of 2026-12-14), recognized revenue was ₹2,510,000.00, but total delivery cost and overall delivery margin are incomplete because PRJ-008 is missing a cost rate for MEM-015. The overview reports 3 projects at risk, overdue receivables of ₹370,000.00, and team utilization of 41.83%. Eight findings were returned (5 high, 3 medium): near-zero margin and high budget consumption on PRJ-001, low margin on PRJ-002, incomplete cost data on PRJ-008, three overdue invoices 
+findings_count: 8
+  - FND-MARGIN-PRJ-001 | confidence=verified | verified_refs=2/2
+  - FND-MARGIN-PRJ-002 | confidence=verified | verified_refs=2/2
+  - FND-MISSING-PRJ-008 | confidence=verified | verified_refs=5/5
+  - FND-OVERDUE-INV-003 | confidence=verified | verified_refs=2/2
+  - FND-OVERDUE-INV-011 | confidence=verified | verified_refs=2/2
+  - FND-BUDGET-PRJ-001 | confidence=verified | verified_refs=4/4
+  - FND-OVERDUE-INV-007 | confidence=verified | verified_refs=2/2
+  - FND-UNBILLED-PRJ-005 | confidence=verified | verified_refs=7/7
+
+=== SQLite tool_calls ===
+{'call_id': 'TC-AB7B867DBA', 'tool_name': 'get_recent_findings', 'status': 'success', 'duration_ms': 1, 'result_summary': 'Returned 6044 bytes'}
+{'call_id': 'TC-9218B042D5', 'tool_name': 'get_business_overview', 'status': 'success', 'duration_ms': 3, 'result_summary': 'Returned 417 bytes'}
+{'call_id': 'TC-CA89928A56', 'tool_name': 'get_project_details', 'status': 'success', 'duration_ms': 8, 'result_summary': 'Returned 2302 bytes'}
+{'call_id': 'TC-57643AD6CE', 'tool_name': 'get_project_details', 'status': 'success', 'duration_ms': 8, 'result_summary': 'Returned 2257 bytes'}
+{'call_id': 'TC-87AA891A8E', 'tool_name': 'get_invoice_aging', 'status': 'success', 'duration_ms': 8, 'result_summary': 'Returned 1007 bytes'}
+
+=== Phoenix GraphQL Projects & Trace Counts ===
+{"data":{"projects":{"edges":[{"node":{"name":"agencyops-dev","traceCount":1}},{"node":{"name":"default","traceCount":0}}]}}}

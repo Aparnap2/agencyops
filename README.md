@@ -26,7 +26,13 @@ flowchart LR
 
     subgraph Engine["AgencyOps Intelligence"]
         KPI["Deterministic Analytics<br/>5 KPIs + 5 Rules"]
-        AI["WeeklyBusinessAnalyst<br/>5 Read-Only Tools (Max 5 Calls)<br/>+ Deterministic Fallback"]
+        AI["WeeklyBusinessAnalyst (PydanticAI)<br/>5 Read-Only Tools (Max 5 Calls)<br/>+ Deterministic Fallback"]
+        VER["Pydantic Verification<br/>DB Evidence Check + Finding ID Guard"]
+    end
+
+    subgraph LLM["Model & Observability"]
+        OR["OpenRouter API<br/>Configurable Model ID"]
+        PHX["Arize Phoenix (:6006)<br/>OpenInference + OTLP Traces"]
     end
 
     subgraph UI["Streamlit Dashboard (:8501)"]
@@ -44,6 +50,10 @@ flowchart LR
     KPI -->|"Persist findings"| INTEL
     AI -->|"Read-only tools"| BIZ
     AI -->|"Read findings"| INTEL
+    AI <-->|"Tool calls +<br/>PromptedOutput"| OR
+    AI --> VER
+    VER -->|"Verified report"| INTEL
+    AI -.->|"Optional OTLP/HTTP"| PHX
     UI --> Storage
     UI -->|"Trigger review"| AI
 ```
@@ -95,6 +105,18 @@ Bounded `WeeklyBusinessAnalyst` output distinguishing verified facts, calculated
 Persisted evaluation cases with JSONL export, human feedback log, analysis execution history, and read-only tool-call audit trail.
 ![Feedback and Runs](docs/screenshots/04-feedback-and-runs.png)
 
+### 5. Arize Phoenix Observability
+OpenInference + OTLP/HTTP traces for PydanticAI agent runs, OpenRouter model calls, and tool executions (`agencyops-dev`).
+![Arize Phoenix Traces](docs/screenshots/05-phoenix-traces.png)
+
+### 6. Terminal Logs — FastAPI, Async Worker & SQLite Proof
+Live Uvicorn access logs, idempotent webhook ingestion, `asyncio` background processing, and persisted SQLite findings.
+![Terminal Backend Logs](docs/screenshots/06-terminal-backend-logs.png)
+
+### 7. Terminal Logs — Live OpenRouter LLM, Phoenix & Test Suite
+Live OpenRouter (`meta/muse-ember-1.1:free`) run with 5 read-only tool calls, 100% DB-verified evidence, Phoenix trace count, `mypy`, and `pytest` (`16 passed`).
+![Terminal LLM and Tests](docs/screenshots/07-terminal-llm-and-tests.png)
+
 ---
 
 ## Quick Start
@@ -131,16 +153,20 @@ Trigger a simulated webhook callback:
 curl -X POST http://127.0.0.1:3001/simulate/project-budget-warning
 ```
 
-### 5. *(Optional)* Enable LLM Analyst Mode
+### 5. *(Optional)* Enable OpenRouter LLM Mode + Arize Phoenix Tracing
 By default, `WeeklyBusinessAnalyst` runs in **Deterministic Fallback Mode**.  
-To use an OpenAI-compatible model (OpenAI or local Ollama):
+To run with **PydanticAI + OpenRouter** and trace runs in **Arize Phoenix**:
 
 ```bash
-export OPENAI_API_KEY="sk-..."
-export OPENAI_MODEL="gpt-4o-mini"
-# Or local Ollama:
-# export OPENAI_BASE_URL="http://localhost:11434/v1"
-# export OPENAI_MODEL="llama3.1"
+# Start Arize Phoenix locally (optional observability; app runs even if Phoenix is down)
+uv run phoenix serve
+
+# Configure .env or environment variables:
+export OPENROUTER_API_KEY="sk-or-..."
+export OPENROUTER_MODEL="meta/muse-ember-1.1:free"
+export PHOENIX_ENABLED=true
+export PHOENIX_COLLECTOR_ENDPOINT=http://localhost:6006
+export PHOENIX_PROJECT_NAME=agencyops-dev
 ```
 
 ---
@@ -184,6 +210,7 @@ uv run pytest -v
 ```
 
 ### Live Backend Verification Artifacts
+- [Live OpenRouter + PydanticAI + Phoenix Proof](docs/evidence/llm_live_proof.txt) — real OpenRouter (`meta/muse-ember-1.1:free`) execution with 5 read-only tool calls, 8 DB-verified findings, and Phoenix `agencyops-dev` trace count.
 - [Backend API, Async Worker & SQLite Proof](docs/evidence/backend_proof.txt) — captures `POST /webhooks/mockoon` (`accepted` + `duplicate_ignored`), automatic `asyncio` worker transition to `processed`, rule-triggered `FND-BUDGET-PRJ-003` (`124.5%`), `analysis_runs` / `tool_calls` audit rows, and `evaluation_cases`.
 - [Uvicorn Server Logs](docs/evidence/uvicorn.log) — live FastAPI startup, healthcheck, webhook ingestion, and event feed HTTP logs.
 

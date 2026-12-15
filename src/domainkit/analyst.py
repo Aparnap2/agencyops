@@ -1,15 +1,13 @@
-"""Bounded WeeklyBusinessAnalyst with read-only tools, evidence validation, and deterministic fallback."""
+"""Bounded WeeklyBusinessAnalyst orchestration with PydanticAI, Phoenix tracing, and deterministic fallback."""
 
 from __future__ import annotations
 
-import json
 import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
-from openai import OpenAI
 from pydantic import ValidationError
 
 from domainkit.analytics import (
@@ -20,56 +18,19 @@ from domainkit.analytics import (
 )
 from domainkit.config import AppConfig
 from domainkit.db import init_db, transaction
+from domainkit.llm import run_pydantic_ai_analyst
 from domainkit.models import (
     AnalystFindingExplanation,
     BusinessOverview,
     Finding,
     WeeklyReviewReport,
 )
-from domainkit.tools import (
-    OPENAI_TOOL_SCHEMAS,
-    ReadOnlyToolRegistry,
-    ToolCallLimitExceeded,
-    ToolNotAllowedError,
-)
+from domainkit.telemetry import flush_telemetry, get_tracer, setup_phoenix_telemetry
+from domainkit.tools import ReadOnlyToolRegistry
 
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-SYSTEM_PROMPT = """You are WeeklyBusinessAnalyst, a bounded read-only financial & operational analyst for a small digital agency.
-
-You MUST:
-1. Investigate findings using ONLY the provided read-only tools (maximum 5 tool calls total).
-2. Never invent record IDs, financial figures, or metrics. Only cite IDs and values observed in tool outputs.
-3. Distinguish clearly between:
-   - verified_facts (directly observed DB records)
-   - calculated_metrics (deterministic KPIs)
-   - possible_interpretations (plausible operational reasons)
-   - recommendation (concrete next action for the agency owner)
-   - missing_information (gaps in source data)
-4. Return ONLY valid JSON matching this exact schema:
-{
-  "reporting_period": "string",
-  "executive_summary": "string",
-  "findings": [
-    {
-      "finding_id": "string",
-      "verified_facts": ["string"],
-      "calculated_metrics": ["string"],
-      "possible_interpretations": ["string"],
-      "recommendation": "string",
-      "evidence_refs": [{"table": "projects|clients|team_cost_rates|time_entries|invoices|payments", "record_id": "string", "detail": "string"}],
-      "confidence_status": "verified|partial_evidence|insufficient_evidence",
-      "missing_information": ["string"]
-    }
-  ],
-  "overall_recommendations": ["string"],
-  "missing_information": ["string"],
-  "human_review_required": true,
-  "mode": "llm"
-}"""
 
 
 def _recommendation_for_rule(finding: Finding) -> tuple[list[str], str]:
@@ -193,26 +154,6 @@ def build_deterministic_report(
     )
 
 
-def _verify_report_evidence(db_path: Path, report: WeeklyReviewReport) -> WeeklyReviewReport:
-    """Validate every evidence reference in an LLM report against SQLite."""
-    updated_findings: list[AnalystFindingExplanation] = []
-    for item in report.findings:
-        verified_refs = validate_evidence_refs(db_path, item.evidence_refs)
-        verified_count = sum(1 for r in verified_refs if r.verified)
-        if verified_count == 0:
-            conf = "insufficient_evidence"
-        elif verified_count < len(verified_refs):
-            conf = "partial_evidence"
-        else:
-            conf = item.confidence_status
-        updated_findings.append(
-            item.model_copy(
-                update={"evidence_refs": verified_refs, "confidence_status": conf}
-            )
-        )
-    return report.model_copy(update={"findings": updated_findings})
-
-
 def run_weekly_analysis(
     db_path: Path,
     config: AppConfig,
@@ -227,13 +168,15 @@ def run_weekly_analysis(
         Tuple of (run_id, WeeklyReviewReport, optional error_message).
     """
     init_db(db_path)
+    setup_phoenix_telemetry(config)
+    tracer = get_tracer()
+
     started = time.perf_counter()
     run_id = f"RUN-{uuid.uuid4().hex[:10].upper()}"
 
     overview = compute_business_overview(db_path, config)
     findings = detect_and_persist_findings(db_path, config)
 
-    # Create analysis_runs placeholder row first so tool_calls FK is satisfied
     with transaction(db_path) as conn:
         conn.execute(
             """
@@ -263,86 +206,47 @@ def run_weekly_analysis(
     model_used: str | None = None
     status = "fallback"
 
-    llm_configured = bool(config.openai_api_key or config.openai_base_url)
+    with tracer.start_as_current_span("WeeklyBusinessAnalyst.run") as root_span:
+        root_span.set_attribute("agencyops.run_id", run_id)
+        root_span.set_attribute("agencyops.reporting_period", overview.reporting_period)
+        root_span.set_attribute("agencyops.app_version", "0.1.0")
+        root_span.set_attribute("agencyops.model_id", config.openrouter_model)
 
-    if llm_configured:
-        try:
-            api_key = config.openai_api_key or "ollama"
-            client_kwargs: dict[str, Any] = {
-                "api_key": api_key,
-                "timeout": float(config.llm_timeout_seconds),
-            }
-            if config.openai_base_url:
-                client_kwargs["base_url"] = config.openai_base_url
-
-            client = OpenAI(**client_kwargs)
-            model_used = config.openai_model
-            messages: list[dict[str, Any]] = [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {
-                    "role": "user",
-                    "content": (
-                        f"Generate the weekly business review for reporting period {overview.reporting_period}. "
-                        "Use the read-only tools to inspect overview, findings, and key projects/invoices."
-                    ),
-                },
-            ]
-
-            raw_content: str | None = None
-            for _ in range(config.max_analyst_tool_calls + 1):
-                resp = client.chat.completions.create(
-                    model=model_used,
-                    messages=messages,  # type: ignore[arg-type]
-                    tools=OPENAI_TOOL_SCHEMAS,  # type: ignore[arg-type]
-                    temperature=0.1,
+        if config.openrouter_api_key:
+            try:
+                model_used = config.openrouter_model
+                report, _usage = run_pydantic_ai_analyst(
+                    db_path=db_path,
+                    config=config,
+                    registry=registry,
+                    reporting_period=overview.reporting_period,
+                    supplied_findings=findings,
+                    run_id=run_id,
                 )
-                msg = resp.choices[0].message
-                if msg.tool_calls:
-                    messages.append(msg.model_dump(exclude_none=True))
-                    for tc in msg.tool_calls:
-                        if tc.type != "function":
-                            continue
-                        try:
-                            args = json.loads(tc.function.arguments or "{}")
-                            tool_out = registry.execute(tc.function.name, args)
-                        except (ToolCallLimitExceeded, ToolNotAllowedError) as exc:
-                            tool_out = {"error": str(exc)}
-                        messages.append(
-                            {
-                                "role": "tool",
-                                "tool_call_id": tc.id,
-                                "content": json.dumps(tool_out),
-                            }
-                        )
-                else:
-                    raw_content = msg.content
-                    break
+                mode = "llm"
+                status = "success"
+            except (ValidationError, Exception) as exc:
+                error_message = (
+                    f"OpenRouter/PydanticAI failed ({type(exc).__name__}: {exc}); "
+                    "used deterministic fallback."
+                )
+                root_span.set_attribute("agencyops.llm_error", error_message[:300])
+                report = None
 
-            if not raw_content:
-                raise ValueError("LLM did not return final report content within tool-call budget.")
+        if report is None:
+            if registry.call_count == 0:
+                registry.execute("get_business_overview", {})
+                registry.execute("get_recent_findings", {})
+                registry.execute("get_invoice_aging", {})
+            report = build_deterministic_report(db_path, config, overview, findings)
+            mode = "deterministic_fallback"
+            status = "fallback"
 
-            cleaned = raw_content.strip()
-            if cleaned.startswith("```"):
-                cleaned = cleaned.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+        root_span.set_attribute("agencyops.mode", mode)
+        root_span.set_attribute("agencyops.status", status)
+        root_span.set_attribute("agencyops.fallback_used", mode == "deterministic_fallback")
 
-            parsed = WeeklyReviewReport.model_validate_json(cleaned)
-            parsed = parsed.model_copy(update={"mode": "llm"})
-            report = _verify_report_evidence(db_path, parsed)
-            mode = "llm"
-            status = "success"
-        except (ValidationError, Exception) as exc:
-            error_message = f"LLM failed ({type(exc).__name__}: {exc}); used deterministic fallback."
-            report = None
-
-    if report is None:
-        # Exercise bounded read-only tools in fallback mode for full auditability
-        if registry.call_count == 0:
-            registry.execute("get_business_overview", {})
-            registry.execute("get_recent_findings", {})
-            registry.execute("get_invoice_aging", {})
-        report = build_deterministic_report(db_path, config, overview, findings)
-        mode = "deterministic_fallback"
-        status = "fallback"
+    flush_telemetry()
 
     duration_ms = int((time.perf_counter() - started) * 1000)
     with transaction(db_path) as conn:

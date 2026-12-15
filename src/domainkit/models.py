@@ -72,7 +72,24 @@ class PaymentRecord(BaseModel):
     method: str = Field(min_length=1)
 
 
+class ProposedEvidenceRef(BaseModel):
+    """Evidence reference proposed by the LLM (cannot set verified=True)."""
+
+    table: Literal[
+        "clients",
+        "projects",
+        "team_cost_rates",
+        "time_entries",
+        "invoices",
+        "payments",
+    ]
+    record_id: str = Field(min_length=1)
+    detail: str = ""
+
+
 class EvidenceRef(BaseModel):
+    """Application-enriched evidence reference with DB-verified status."""
+
     table: Literal[
         "clients",
         "projects",
@@ -165,6 +182,28 @@ class BusinessOverview(BaseModel):
     utilization: TeamUtilizationMetric
     revenue_recognition_note: str
     incomplete_data_warnings: list[str]
+
+
+class LLMFindingExplanation(BaseModel):
+    """Structured finding explanation produced by the LLM before DB verification."""
+
+    finding_id: str
+    verified_facts: list[str]
+    calculated_metrics: list[str]
+    possible_interpretations: list[str]
+    recommendation: str
+    evidence_refs: list[ProposedEvidenceRef]
+    missing_information: list[str] = Field(default_factory=list)
+
+
+class LLMWeeklyReviewOutput(BaseModel):
+    """Structured output schema enforced on PydanticAI (application derives verification & mode)."""
+
+    reporting_period: str
+    executive_summary: str
+    findings: list[LLMFindingExplanation]
+    overall_recommendations: list[str]
+    missing_information: list[str] = Field(default_factory=list)
 
 
 class AnalystFindingExplanation(BaseModel):

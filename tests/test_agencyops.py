@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from domainkit.analyst import _verify_report_evidence, run_weekly_analysis
+from domainkit.analyst import run_weekly_analysis
 from domainkit.analytics import (
     compute_business_overview,
     detect_and_persist_findings,
@@ -21,10 +21,12 @@ from domainkit.feedback import (
     submit_feedback,
 )
 from domainkit.importer import ensure_demo_data_loaded, import_csv_bytes
+from domainkit.llm import verify_and_enrich_output
 from domainkit.models import (
-    AnalystFindingExplanation,
     EvidenceRef,
-    WeeklyReviewReport,
+    LLMFindingExplanation,
+    LLMWeeklyReviewOutput,
+    ProposedEvidenceRef,
 )
 from domainkit.seed import generate_demo_csvs
 from domainkit.tools import (
@@ -39,7 +41,7 @@ def temp_env(tmp_path: Path) -> tuple[Path, AppConfig, Path]:
     db_path = tmp_path / "test_agencyops.db"
     demo_dir = tmp_path / "demo"
     generate_demo_csvs(demo_dir)
-    cfg = AppConfig(db_path=db_path)
+    cfg = AppConfig(db_path=db_path, openrouter_api_key=None, phoenix_enabled=False)
     ensure_demo_data_loaded(db_path, demo_dir)
     return db_path, cfg, demo_dir
 
@@ -157,27 +159,28 @@ def test_deterministic_fallback_and_evidence_validation(
     assert len(report.findings) >= 5
 
     # Fabricated evidence ref must be marked unverified and downgrade confidence
-    fake_report = WeeklyReviewReport(
+    fake_output = LLMWeeklyReviewOutput(
         reporting_period="2026-12-07 to 2026-12-13",
         executive_summary="Test",
         findings=[
-            AnalystFindingExplanation(
-                finding_id="FND-FAKE",
+            LLMFindingExplanation(
+                finding_id="FND-BUDGET-PRJ-001",
                 verified_facts=["Fact"],
                 calculated_metrics=["Metric"],
                 possible_interpretations=["Interp"],
                 recommendation="Rec",
                 evidence_refs=[
-                    EvidenceRef(table="projects", record_id="PRJ-DOES-NOT-EXIST", detail="Fake")
+                    ProposedEvidenceRef(
+                        table="projects", record_id="PRJ-DOES-NOT-EXIST", detail="Fake"
+                    )
                 ],
-                confidence_status="verified",
             )
         ],
         overall_recommendations=["Rec"],
         missing_information=[],
-        mode="llm",
     )
-    checked = _verify_report_evidence(db_path, fake_report)
+    findings = detect_and_persist_findings(db_path, cfg)
+    checked = verify_and_enrich_output(db_path, fake_output, findings)
     assert checked.findings[0].evidence_refs[0].verified is False
     assert checked.findings[0].confidence_status == "insufficient_evidence"
 
