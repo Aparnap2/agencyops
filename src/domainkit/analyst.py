@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 import uuid
 from datetime import datetime, timezone
@@ -27,6 +28,8 @@ from domainkit.models import (
 )
 from domainkit.telemetry import flush_telemetry, get_tracer, setup_phoenix_telemetry
 from domainkit.tools import ReadOnlyToolRegistry
+
+logger = logging.getLogger(__name__)
 
 
 def _utc_now() -> str:
@@ -231,6 +234,7 @@ def run_weekly_analysis(
                     "used deterministic fallback."
                 )
                 root_span.set_attribute("agencyops.llm_error", error_message[:300])
+                logger.warning("analysis_fallback run_id=%s error=%s", run_id, error_message)
                 report = None
 
         if report is None:
@@ -249,6 +253,14 @@ def run_weekly_analysis(
     flush_telemetry()
 
     duration_ms = int((time.perf_counter() - started) * 1000)
+    logger.info(
+        "analysis_completed run_id=%s mode=%s status=%s tool_calls=%d duration_ms=%d",
+        run_id,
+        mode,
+        status,
+        registry.call_count,
+        duration_ms,
+    )
     with transaction(db_path) as conn:
         conn.execute(
             """

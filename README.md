@@ -87,6 +87,16 @@ sequenceDiagram
 
 ---
 
+## Screen Recording (E2E Walkthrough)
+
+Full Playwright E2E walkthrough (`Business Overview` → `Live Events & Data` webhook simulation → `Business Analyst` weekly review & feedback → `Feedback and Runs` audit trail):
+
+![AgencyOps E2E Walkthrough](docs/videos/agencyops-demo.gif)
+
+- [Download Full Resolution Video (.webm)](docs/videos/agencyops-demo.webm)
+
+---
+
 ## Screenshots (E2E Verified)
 
 ### 1. Business Overview
@@ -210,6 +220,7 @@ uv run pytest -v
 ```
 
 ### Live Backend Verification Artifacts
+- [Operational Readiness Runbook](docs/OPERATIONS.md) — installation, configuration, SQLite hot backups, recovery, secrets management, troubleshooting, and pilot validation checklist.
 - [Live OpenRouter + PydanticAI + Phoenix Proof](docs/evidence/llm_live_proof.txt) — real OpenRouter (`meta/muse-ember-1.1:free`) execution with 5 read-only tool calls, 8 DB-verified findings, and Phoenix `agencyops-dev` trace count.
 - [Backend API, Async Worker & SQLite Proof](docs/evidence/backend_proof.txt) — captures `POST /webhooks/mockoon` (`accepted` + `duplicate_ignored`), automatic `asyncio` worker transition to `processed`, rule-triggered `FND-BUDGET-PRJ-003` (`124.5%`), `analysis_runs` / `tool_calls` audit rows, and `evaluation_cases`.
 - [Uvicorn Server Logs](docs/evidence/uvicorn.log) — live FastAPI startup, healthcheck, webhook ingestion, and event feed HTTP logs.

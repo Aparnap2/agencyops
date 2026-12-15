@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,7 +15,13 @@ from domainkit.analytics import detect_and_persist_findings
 from domainkit.config import AppConfig
 from domainkit.db import get_connection, init_db, transaction
 
+logger = logging.getLogger(__name__)
+
 MAX_EVENT_RETRIES = 3
+
+
+class PermanentEventError(ValueError):
+    """Non-retryable event payload or domain validation error."""
 
 SupportedEventType = Literal[
     "project.created",
@@ -145,7 +152,7 @@ def _apply_event(conn: Any, envelope: EventEnvelope) -> None:
             (new_budget, envelope.aggregate_id),
         )
         if cur.rowcount == 0:
-            raise ValueError(f"Project '{envelope.aggregate_id}' not found for budget update.")
+            raise PermanentEventError(f"Project '{envelope.aggregate_id}' not found for budget update.")
         return
 
     if etype == "time_entry.created":
@@ -179,7 +186,7 @@ def _apply_event(conn: Any, envelope: EventEnvelope) -> None:
             (envelope.aggregate_id,),
         )
         if cur.rowcount == 0:
-            raise ValueError(f"Time entry '{envelope.aggregate_id}' not found for approval.")
+            raise PermanentEventError(f"Time entry '{envelope.aggregate_id}' not found for approval.")
         return
 
     if etype == "invoice.created":
@@ -211,10 +218,12 @@ def _apply_event(conn: Any, envelope: EventEnvelope) -> None:
             (envelope.aggregate_id,),
         ).fetchone()
         if inv_row is None:
-            raise ValueError(f"Invoice '{envelope.aggregate_id}' not found for payment.")
+            raise PermanentEventError(f"Invoice '{envelope.aggregate_id}' not found for payment.")
 
         payment_id = str(data.get("payment_id") or f"PAY-{uuid.uuid4().hex[:8].upper()}")
         amount_paise = int(data["amount_paise"])
+        if amount_paise <= 0:
+            raise PermanentEventError(f"Payment amount_paise must be positive, got {amount_paise}.")
         payment_date = str(data.get("payment_date", envelope.occurred_at[:10]))
         method = str(data.get("method", "bank_transfer"))
 
@@ -285,6 +294,19 @@ def process_pending_events(db_path: Path, config: AppConfig) -> dict[str, int]:
                 )
             counts["processed"] += 1
             any_processed = True
+            logger.info("event_processed event_id=%s", event_id)
+        except (PermanentEventError, KeyError, TypeError, ValueError) as exc:
+            with transaction(db_path) as tx:
+                tx.execute(
+                    """
+                    UPDATE event_inbox
+                    SET status = 'failed', retry_count = ?, last_error = ?
+                    WHERE event_id = ?
+                    """,
+                    (retry_count + 1, f"Permanent: {type(exc).__name__}: {exc}", event_id),
+                )
+            counts["failed"] += 1
+            logger.warning("event_failed_permanent event_id=%s error=%s", event_id, exc)
         except Exception as exc:
             next_retry = retry_count + 1
             new_status = "failed" if next_retry >= MAX_EVENT_RETRIES else "retry_pending"
@@ -295,12 +317,13 @@ def process_pending_events(db_path: Path, config: AppConfig) -> dict[str, int]:
                     SET status = ?, retry_count = ?, last_error = ?
                     WHERE event_id = ?
                     """,
-                    (new_status, next_retry, f"{type(exc).__name__}: {exc}", event_id),
+                    (new_status, next_retry, f"Transient: {type(exc).__name__}: {exc}", event_id),
                 )
             if new_status == "failed":
                 counts["failed"] += 1
             else:
                 counts["retried"] += 1
+            logger.warning("event_retry event_id=%s status=%s error=%s", event_id, new_status, exc)
 
     if any_processed:
         detect_and_persist_findings(db_path, config)

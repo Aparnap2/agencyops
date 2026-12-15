@@ -144,24 +144,42 @@ def test_event_idempotency_and_all_six_event_types(
     assert "FND-BUDGET-PRJ-003" in findings
 
 
-def test_event_retry_and_bounded_failure(event_env: tuple[Path, AppConfig]) -> None:
+def test_event_retry_and_bounded_failure(
+    event_env: tuple[Path, AppConfig], monkeypatch: pytest.MonkeyPatch
+) -> None:
     db_path, cfg = event_env
-    bad_ev = EventEnvelope(
-        event_id="evt_bad_1",
+
+    # 1. Permanent error (non-existent project) fails immediately without wasting retries
+    perm_ev = EventEnvelope(
+        event_id="evt_perm_1",
         event_type="project.budget_updated",
         occurred_at="2026-12-15T10:10:00Z",
         aggregate_type="project",
         aggregate_id="PRJ-NONEXISTENT",
         data={"budget_paise": 1000},
     )
-    ingest_event(db_path, bad_ev)
-
-    # Attempts 1 and 2 -> retry_pending
-    assert process_pending_events(db_path, cfg)["retried"] == 1
-    assert process_pending_events(db_path, cfg)["retried"] == 1
-    # Attempt 3 -> failed (bounded retries)
+    ingest_event(db_path, perm_ev)
     assert process_pending_events(db_path, cfg)["failed"] == 1
-    assert get_inbox_status_counts(db_path)["failed"] == 1
+
+    # 2. Transient error retries up to MAX_EVENT_RETRIES (3) then marks failed
+    trans_ev = EventEnvelope(
+        event_id="evt_trans_1",
+        event_type="project.budget_updated",
+        occurred_at="2026-12-15T10:11:00Z",
+        aggregate_type="project",
+        aggregate_id="PRJ-003",
+        data={"budget_paise": 40_000_000},
+    )
+    ingest_event(db_path, trans_ev)
+
+    def _raise_transient(_conn: object, _env: object) -> None:
+        raise OSError("Simulated transient I/O error")
+
+    monkeypatch.setattr("domainkit.events._apply_event", _raise_transient)
+    assert process_pending_events(db_path, cfg)["retried"] == 1
+    assert process_pending_events(db_path, cfg)["retried"] == 1
+    assert process_pending_events(db_path, cfg)["failed"] == 1
+    assert get_inbox_status_counts(db_path)["failed"] == 2
 
 
 def test_fastapi_webhook_endpoint(event_env: tuple[Path, AppConfig]) -> None:

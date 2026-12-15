@@ -179,6 +179,7 @@ def get_connection(db_path: Path) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA busy_timeout = 15000;")
     return conn
 
 
@@ -194,7 +195,7 @@ def transaction(db_path: Path) -> Iterator[sqlite3.Connection]:
     """
     conn = get_connection(db_path)
     try:
-        conn.execute("BEGIN;")
+        conn.execute("BEGIN IMMEDIATE;")
         yield conn
         conn.commit()
     except Exception:
